@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>타이핑 게임</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Malgun Gothic', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        .game-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            width: 90%;
+            max-width: 800px;
+            height: 600px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .score-board {
+            display: flex;
+            gap: 30px;
+        }
+
+        .score-item {
+            text-align: center;
+        }
+
+        .score-label {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        .score-value {
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .game-area {
+            height: 400px;
+            position: relative;
+            background: linear-gradient(to bottom, #f0f4ff 0%, #e8f0ff 100%);
+        }
+
+        .word {
+            position: absolute;
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 25px;
+            font-size: 18px;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            cursor: pointer;
+            transition: transform 0.1s;
+            animation: fall linear;
+        }
+
+        .word:hover {
+            transform: scale(1.05);
+        }
+
+        @keyframes fall {
+            from {
+                top: -50px;
+            }
+            to {
+                top: 400px;
+            }
+        }
+
+        .input-area {
+            padding: 20px;
+            background: white;
+        }
+
+        .input-wrapper {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        #wordInput {
+            flex: 1;
+            padding: 15px;
+            font-size: 18px;
+            border: 3px solid #667eea;
+            border-radius: 10px;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        #wordInput:focus {
+            border-color: #764ba2;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn {
+            padding: 15px 30px;
+            font-size: 16px;
+            font-weight: bold;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: white;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(245, 87, 108, 0.4);
+        }
+
+        .game-over {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            display: none;
+            z-index: 1000;
+        }
+
+        .game-over.show {
+            display: block;
+        }
+
+        .game-over h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 32px;
+        }
+
+        .final-score {
+            font-size: 24px;
+            margin: 20px 0;
+            color: #764ba2;
+        }
+
+        .start-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+        }
+
+        .start-screen h1 {
+            font-size: 48px;
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+
+        .start-screen p {
+            font-size: 18px;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .combo {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 48px;
+            font-weight: bold;
+            color: #f5576c;
+            animation: comboAnim 0.5s ease-out;
+            pointer-events: none;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        @keyframes comboAnim {
+            0% {
+                transform: translate(-50%, -50%) scale(0);
+                opacity: 0;
+            }
+            50% {
+                transform: translate(-50%, -50%) scale(1.2);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(-50%, -50%) scale(1);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="start-screen" id="startScreen">
+            <h1>⌨️ 타이핑 게임</h1>
+            <p>떨어지는 단어를 빠르게 입력하세요!</p>
+            <button class="btn btn-primary" onclick="startGame()">게임 시작</button>
+        </div>
+
+        <div class="header">
+            <h1>⌨️ 타이핑 게임</h1>
+            <div class="score-board">
+                <div class="score-item">
+                    <div class="score-label">점수</div>
+                    <div class="score-value" id="score">0</div>
+                </div>
+                <div class="score-item">
+                    <div class="score-label">콤보</div>
+                    <div class="score-value" id="combo">0</div>
+                </div>
+                <div class="score-item">
+                    <div class="score-label">생명</div>
+                    <div class="score-value" id="lives">❤️❤️❤️</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="game-area" id="gameArea"></div>
+
+        <div class="input-area">
+            <div class="input-wrapper">
+                <input 
+                    type="text" 
+                    id="wordInput" 
+                    placeholder="여기에 단어를 입력하세요..."
+                    disabled
+                >
+                <button class="btn btn-secondary" onclick="resetGame()">다시 시작</button>
+            </div>
+        </div>
+
+        <div class="game-over" id="gameOver">
+            <h2>게임 오버!</h2>
+            <div class="final-score">최종 점수: <span id="finalScore">0</span></div>
+            <button class="btn btn-primary" onclick="resetGame()">다시 시작</button>
+        </div>
+    </div>
+
+    <script>
+        const words = [
+            '사과', '바나나', '포도', '딸기', '수박', '참외', '복숭아', '자두',
+            '고양이', '강아지', '토끼', '햄스터', '앵무새', '금붕어', '거북이',
+            '컴퓨터', '키보드', '마우스', '모니터', '스피커', '헤드셋',
+            '햄버거', '피자', '치킨', '떡볶이', '라면', '김밥', '초밥',
+            '축구', '야구', '농구', '배구', '테니스', '탁구', '수영',
+            '학교', '도서관', '공원', '병원', '은행', '우체국', '시장',
+            '봄', '여름', '가을', '겨울', '비', '눈', '바람', '구름',
+            '빨강', '파랑', '노랑', '초록', '보라', '분홍', '주황',
+            '하나', '둘', '셋', '넷', '다섯', '여섯', '일곱', '여덟',
+            '가족', '친구', '선생님', '의사', '경찰', '소방관', '요리사'
+        ];
+
+        let score = 0;
+        let combo = 0;
+        let lives = 3;
+        let gameInterval;
+        let activeWords = [];
+        let gameRunning = false;
+        let difficulty = 2000;
+
+        const gameArea = document.getElementById('gameArea');
+        const wordInput = document.getElementById('wordInput');
+        const scoreDisplay = document.getElementById('score');
+        const comboDisplay = document.getElementById('combo');
+        const livesDisplay = document.getElementById('lives');
+        const gameOver = document.getElementById('gameOver');
+        const finalScore = document.getElementById('finalScore');
+        const startScreen = document.getElementById('startScreen');
+
+        function startGame() {
+            startScreen.style.display = 'none';
+            gameRunning = true;
+            score = 0;
+            combo = 0;
+            lives = 3;
+            difficulty = 2000;
+            activeWords = [];
+            
+            updateDisplay();
+            wordInput.disabled = false;
+            wordInput.focus();
+            
+            gameInterval = setInterval(spawnWord, difficulty);
+        }
+
+        function spawnWord() {
+            const word = words[Math.floor(Math.random() * words.length)];
+            const wordElement = document.createElement('div');
+            wordElement.className = 'word';
+            wordElement.textContent = word;
+            wordElement.dataset.word = word;
+            
+            const randomX = Math.random() * (gameArea.offsetWidth - 100);
+            wordElement.style.left = randomX + 'px';
+            wordElement.style.animationDuration = '8s';
+            
+            gameArea.appendChild(wordElement);
+            activeWords.push({
+                element: wordElement,
+                word: word,
+                startTime: Date.now()
+            });
+
+            wordElement.addEventListener('animationend', () => {
+                if (wordElement.parentElement) {
+                    wordElement.remove();
+                    loseLife();
+                    activeWords = activeWords.filter(w => w.element !== wordElement);
+                }
+            });
+
+            // 난이도 증가
+            if (score > 0 && score % 10 === 0 && difficulty > 800) {
+                clearInterval(gameInterval);
+                difficulty -= 200;
+                gameInterval = setInterval(spawnWord, difficulty);
+            }
+        }
+
+        wordInput.addEventListener('input', (e) => {
+            const inputValue = e.target.value.trim();
+            
+            if (inputValue === '') return;
+
+            const matchedWord = activeWords.find(w => w.word === inputValue);
+            
+            if (matchedWord) {
+                matchedWord.element.remove();
+                activeWords = activeWords.filter(w => w !== matchedWord);
+                
+                score += 10 + (combo * 2);
+                combo++;
+                
+                wordInput.value = '';
+                updateDisplay();
+                showCombo();
+                
+                // 콤보에 따른 효과
+                if (combo % 5 === 0) {
+                    wordInput.style.borderColor = '#f5576c';
+                    setTimeout(() => {
+                        wordInput.style.borderColor = '#667eea';
+                    }, 200);
+                }
+            }
+        });
+
+        function showCombo() {
+            if (combo > 1) {
+                const comboElement = document.createElement('div');
+                comboElement.className = 'combo';
+                comboElement.textContent = `${combo} COMBO!`;
+                gameArea.appendChild(comboElement);
+                
+                setTimeout(() => {
+                    comboElement.remove();
+                }, 500);
+            }
+        }
+
+        function loseLife() {
+            lives--;
+            combo = 0;
+            updateDisplay();
+            
+            if (lives <= 0) {
+                endGame();
+            }
+        }
+
+        function updateDisplay() {
+            scoreDisplay.textContent = score;
+            comboDisplay.textContent = combo;
+            livesDisplay.textContent = '❤️'.repeat(lives);
+        }
+
+        function endGame() {
+            gameRunning = false;
+            clearInterval(gameInterval);
+            wordInput.disabled = true;
+            
+            activeWords.forEach(w => w.element.remove());
+            activeWords = [];
+            
+            finalScore.textContent = score;
+            gameOver.classList.add('show');
+        }
+
+        function resetGame() {
+            gameOver.classList.remove('show');
+            clearInterval(gameInterval);
+            activeWords.forEach(w => w.element.remove());
+            activeWords = [];
+            wordInput.value = '';
+            startScreen.style.display = 'flex';
+        }
+    </script>
+</body>
+</html>
